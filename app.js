@@ -111,7 +111,7 @@ let renderedPage=null;
 function render(){nav();$('#footer').hidden=state.page==='guest';if(state.page==='home')renderHome();else if(state.page==='projects')renderProjects();else if(state.page==='editor')renderEditor();if(renderedPage!==state.page){renderedPage=state.page;resetPageScroll()}}
 function art(d,mini=false){
  const t=themeOf(d.theme);
- return '<div class="template-art theme-'+t.id+' layout-'+layoutOf(d.layout)+(t.premium?' premium-art':'')+'"><div class="template-card"><span class="sample-type">'+esc(d.type)+'</span><span class="sample-name">'+esc(d.name||'Қуанышты күн')+'</span><span class="sample-date">'+esc(d.date?dateLabel(d.date,true):'Күні анықталуда')+'</span></div></div>';
+ return '<div class="template-art theme-'+t.id+' layout-'+layoutOf(d.layout)+(t.premium?' premium-art':'')+'"><div class="template-card"><span class="ornament national-crest" aria-hidden="true"><i></i><i></i><b></b></span><span class="sample-type">'+esc(d.type)+'</span><span class="sample-name">'+esc(d.name||'Қуанышты күн')+'</span><span class="sample-date">'+esc(d.date?dateLabel(d.date,true):'Күні анықталуда')+'</span></div></div>';
 }
 function catalogItems(){
  const q=String(state.search||'').trim().toLocaleLowerCase('kk');

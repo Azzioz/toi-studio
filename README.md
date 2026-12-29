@@ -3,7 +3,7 @@
 **Сынақ нұсқасы / noncommercial test demo** — no real accounts, money, customer data, or external booking. Do not enter personal data. The static GitHub Pages demo uses browser-local simulated sign-in and usage; those controls are intentionally not production access control.
 
 ## Project
-- Original Kazakh-style invitation editor, 26 templates with fictional, varied examples and seven supported layout styles (including legacy); local assets, 10 selectable original Kazakh-style instrumental background cues with preview; invitation preview, guest RSVP interface, opt-in self-contained demo invitation links and WhatsApp sharing.
+- Original Kazakh-style invitation editor, 26 templates with fictional, varied examples and seven supported layout styles (including legacy); four original textured stationery panels used in both previews and guest invitations, local assets, 10 selectable original Kazakh-style instrumental background cues with preview; invitation preview, guest RSVP interface, opt-in self-contained demo invitation links and WhatsApp sharing.
 - Authenticated users receive 5 lifetime new-invitation credits. Editing is free. Deleting does not restore usage.
 - Extra credits remain pending until a server-authorized administrator confirms an externally verified purchase. Payment, pricing and checkout are not enabled.
 

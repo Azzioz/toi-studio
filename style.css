@@ -577,3 +577,85 @@ button,input,select,textarea{font-family:inherit}
  .studio-catalog{padding-top:25px}
  #how{scroll-margin-top:14px}
 }
+
+/* Invitation stationery: tactile paper, foil ornaments, and differentiated compositions. */
+.theme-ivory,.theme-satin{--stationery:url('stationery-ivory.webp');--stationery-shade:linear-gradient(135deg,#fff9ec0a,#fcf8e726);--stationery-ink:#513e27}
+.theme-lilac{--stationery:url('stationery-lilac.webp');--stationery-shade:linear-gradient(145deg,#eedafa08,#f6e9fc20);--stationery-ink:#553d70}
+.theme-rose,.theme-silk{--stationery:url('stationery-lilac.webp');--stationery-shade:linear-gradient(145deg,#f4c8cf30,#f9e6e63f);--stationery-ink:#713746}
+.theme-teal{--stationery:url('stationery-sage.webp');--stationery-shade:linear-gradient(145deg,#e7f2d90b,#e5f0de19);--stationery-ink:#234c3a}
+.theme-sky,.theme-pearl{--stationery:url('stationery-sage.webp');--stationery-shade:linear-gradient(145deg,#d2e3f44a,#edf6fd5c);--stationery-ink:#294c69}
+.theme-peach,.theme-oasis{--stationery:url('stationery-sun.webp');--stationery-shade:linear-gradient(145deg,#ffebd00d,#ffe8c91a);--stationery-ink:#75432b}
+.theme-noir{--stationery:url('textile-night.webp');--stationery-shade:linear-gradient(130deg,#17161587,#25211ce8 58%,#2a21166b);--stationery-ink:#f7e7c6}
+.theme-moon{--stationery:url('textile-night.webp');--stationery-shade:linear-gradient(135deg,#101b3045,#16253fd1 62%,#16253f55);--stationery-ink:#faefd8}
+.theme-orchid{--stationery:url('textile-night.webp');--stationery-shade:linear-gradient(135deg,#3421427a,#432e4ddb 62%,#54396882);--stationery-ink:#fff0fb}
+.theme-jade,.theme-forest{--stationery:url('textile-heritage.webp');--stationery-shade:linear-gradient(135deg,#103e3060,#15392bd4 57%,#193e2e65);--stationery-ink:#fff1d1}
+.theme-sultan{--stationery:url('textile-rose.webp');--stationery-shade:linear-gradient(135deg,#411b2755,#3d1828d4 60%,#44172875);--stationery-ink:#fff0d5}
+.template-art:not(.layout-woven),.invitation:not(.layout-woven) .invite-cover{
+ background-image:var(--stationery-shade),var(--stationery),var(--grain);
+ background-color:var(--bg);background-size:cover;background-position:center;
+ --cover-ink:var(--stationery-ink,var(--fg));--cover-accent:var(--accent)
+}
+.studio-catalog .template-art:not(.layout-woven),.project-card .template-art:not(.layout-woven){--cover-ink:var(--stationery-ink,var(--fg));color:var(--cover-ink)}
+.studio-catalog .template-art .template-card,.project-card .template-art .template-card{color:var(--cover-ink);background:transparent}
+.studio-catalog .template-art:not(.layout-woven) .template-card,.project-card .template-art:not(.layout-woven) .template-card{padding:13% 14%;align-items:center;justify-content:center;text-align:center}
+.invitation:not(.layout-woven) .invite-cover{padding:65px 13%;align-items:center;justify-content:center;text-align:center;color:var(--cover-ink);min-height:450px}
+.studio-catalog .template-art:not(.layout-woven) .template-card:before,
+.project-card .template-art:not(.layout-woven) .template-card:before,
+.invitation:not(.layout-woven) .invite-cover:before{
+ background:transparent;box-shadow:none;pointer-events:none
+}
+.studio-catalog .layout-arch .template-card:before,.project-card .layout-arch .template-card:before,.layout-arch .invite-cover:before{inset:6%;border:1px solid color-mix(in srgb,var(--accent) 67%,transparent);border-radius:48% 48% 2px 2px/23% 23% 2px 2px}
+.studio-catalog .theme-ivory.layout-arch .template-card:before,.studio-catalog .theme-satin.layout-arch .template-card:before,.project-card .theme-ivory.layout-arch .template-card:before,.project-card .theme-satin.layout-arch .template-card:before,.theme-ivory.layout-arch .invite-cover:before,.theme-satin.layout-arch .invite-cover:before{display:none}
+.studio-catalog .layout-frame .template-card:before,.project-card .layout-frame .template-card:before,.layout-frame .invite-cover:before{border:3px double color-mix(in srgb,var(--accent) 83%,transparent);inset:7%;background:transparent}
+.studio-catalog .layout-minimal .template-card:before,.project-card .layout-minimal .template-card:before,.layout-minimal .invite-cover:before{display:block;border:none;background:var(--accent);height:1px;inset:auto 33% 14%;opacity:.9}
+.studio-catalog .layout-ribbon .template-card,.project-card .layout-ribbon .template-card,.layout-ribbon .invite-cover{padding-left:24%;padding-right:10%;align-items:flex-start;text-align:left}
+.studio-catalog .layout-medallion .template-card,.project-card .layout-medallion .template-card,.layout-medallion .invite-cover{padding-top:29%;padding-bottom:12%}
+.studio-catalog .template-card .national-crest,.project-card .template-card .national-crest,.invitation .invite-cover .national-crest{display:block;color:var(--cover-accent);opacity:.95;transform:scale(.9);margin:0 0 8px!important}
+.studio-catalog .layout-medallion .template-card .national-crest,.project-card .layout-medallion .template-card .national-crest,.layout-medallion .invite-cover .national-crest{display:none}
+.studio-catalog .layout-woven .template-card .national-crest,.project-card .layout-woven .template-card .national-crest,.layout-woven .invite-cover .national-crest{display:none}
+.studio-catalog .layout-ribbon .template-card .national-crest,.project-card .layout-ribbon .template-card .national-crest,.layout-ribbon .invite-cover .national-crest{margin-left:-4px!important;transform-origin:left center}
+.studio-catalog .template-card .sample-type{font-size:11px;letter-spacing:.14em;margin-bottom:10px}
+.studio-catalog .template-card .sample-name{font-size:clamp(34px,3.4vw,54px);line-height:1.04;margin:5px 0 14px}
+.studio-catalog .template-card .sample-date{font-size:13px;letter-spacing:.11em;padding-top:10px;font-weight:500}
+.invitation:not(.layout-woven) .invite-cover h1{color:var(--cover-ink)}
+.studio-catalog .template-grid{gap:17px 15px}
+.studio-catalog .template{border-color:#d9d2c3;border-radius:8px;box-shadow:0 3px 12px #322a1c0b}
+.studio-catalog .template:hover{box-shadow:0 9px 22px #173d3218}
+.studio-catalog .template-meta{padding:15px 16px;min-height:100px;align-items:center;border-top:1px solid #d9d2c3}
+.studio-catalog .template-meta h3{font-weight:600}
+.studio-catalog .template-meta button{border:1px solid #a9bdac}
+.studio-catalog .template-meta .template-kind{font-size:12px;font-weight:700}
+.studio-catalog .preview-pill{bottom:10px;right:10px;background:#173d32e8;border:1px solid #e7d7b37d;box-shadow:none}
+@media(min-width:1500px){.studio-catalog .template-grid{gap:19px 17px}}
+@media(max-width:650px){
+ .studio-catalog .template-grid{gap:10px 9px}
+ .studio-catalog .template-meta{padding:10px;min-height:0}
+ .studio-catalog .template-card .sample-type{font-size:9px;letter-spacing:.09em;margin-bottom:6px}
+ .studio-catalog .template-card .sample-name{font-size:clamp(25px,6.7vw,39px);margin:3px 0 10px;line-height:1.04}
+ .studio-catalog .template-card .sample-date{font-size:10px;letter-spacing:.05em;padding-top:8px}
+ .studio-catalog .template-card .national-crest{transform:scale(.66);margin:0 0 0!important;height:34px}
+ .studio-catalog .template-art:not(.layout-woven) .template-card{padding:15% 11%}
+ .studio-catalog .layout-ribbon .template-card{padding-left:23%;padding-right:9%}
+ .studio-catalog .layout-medallion .template-card{padding-top:33%;padding-bottom:12%}
+ .studio-catalog .preview-pill{font-size:10px;padding:7px 8px;right:7px;bottom:7px}
+ .invitation:not(.layout-woven) .invite-cover{padding:55px 13%;min-height:400px}
+ .layout-ribbon .invite-cover{padding-left:24%;padding-right:9%}
+ .layout-medallion .invite-cover{padding-top:28%;padding-bottom:12%}
+}
+@media(max-width:350px){.studio-catalog .template-card .sample-name{font-size:39px}}
+/* Keep custom stationery hierarchy within the selected layout. */
+.studio-catalog .template-art.layout-ribbon:not(.layout-woven) .template-card,.project-card .template-art.layout-ribbon:not(.layout-woven) .template-card,.invitation.layout-ribbon:not(.layout-woven) .invite-cover{padding-left:24%;padding-right:9%;align-items:flex-start;text-align:left}
+.studio-catalog .template-art.layout-medallion:not(.layout-woven) .template-card,.project-card .template-art.layout-medallion:not(.layout-woven) .template-card,.invitation.layout-medallion:not(.layout-woven) .invite-cover{padding-top:28%;padding-bottom:12%}
+.studio-catalog .template-art:not(.layout-woven),.project-card .template-art:not(.layout-woven),.invitation:not(.layout-woven) .invite-cover{background-size:100% 100%}
+.studio-catalog .theme-teal:not(.layout-woven) .template-card,.project-card .theme-teal:not(.layout-woven) .template-card,.theme-teal.invitation:not(.layout-woven) .invite-cover{padding-left:22%;padding-right:10%}
+.studio-catalog .theme-sky:not(.layout-woven) .template-card,.project-card .theme-sky:not(.layout-woven) .template-card,.theme-sky.invitation:not(.layout-woven) .invite-cover,.studio-catalog .theme-pearl:not(.layout-woven) .template-card,.project-card .theme-pearl:not(.layout-woven) .template-card,.theme-pearl.invitation:not(.layout-woven) .invite-cover{padding-left:22%;padding-right:10%}
+.studio-catalog .theme-peach:not(.layout-woven) .template-card,.project-card .theme-peach:not(.layout-woven) .template-card,.theme-peach.invitation:not(.layout-woven) .invite-cover{padding-top:27%}
+.studio-catalog .theme-lilac:not(.layout-woven) .template-card,.project-card .theme-lilac:not(.layout-woven) .template-card,.theme-lilac.invitation:not(.layout-woven) .invite-cover{padding-left:16%;padding-right:12%}
+.studio-catalog .theme-ivory:not(.layout-woven) .template-card,.project-card .theme-ivory:not(.layout-woven) .template-card,.theme-ivory.invitation:not(.layout-woven) .invite-cover,.studio-catalog .theme-satin:not(.layout-woven) .template-card,.project-card .theme-satin:not(.layout-woven) .template-card,.theme-satin.invitation:not(.layout-woven) .invite-cover{padding-left:18%;padding-right:18%}
+.studio-catalog .theme-peach .national-crest,.project-card .theme-peach .national-crest,.theme-peach .invite-cover .national-crest,.studio-catalog .theme-ivory .national-crest,.project-card .theme-ivory .national-crest,.theme-ivory .invite-cover .national-crest,.studio-catalog .theme-satin .national-crest,.project-card .theme-satin .national-crest,.theme-satin .invite-cover .national-crest{display:none}
+.studio-catalog .theme-ivory.layout-frame .template-card:before,.project-card .theme-ivory.layout-frame .template-card:before,.theme-ivory.layout-frame .invite-cover:before{display:none}
+@media(max-width:650px){
+ .studio-catalog .template-art.layout-medallion:not(.layout-woven) .template-card{padding-top:32%}
+ .studio-catalog .template-art.layout-ribbon:not(.layout-woven) .template-card{padding-left:23%;padding-right:9%}
+ .studio-catalog .theme-ivory:not(.layout-woven) .template-card,.studio-catalog .theme-satin:not(.layout-woven) .template-card{padding-left:14%;padding-right:14%}
+}
