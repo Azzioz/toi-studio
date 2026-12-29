@@ -1,5 +1,6 @@
 /* Toi Studio: single Worker, D1 persistence, dispatch-owned authentication. */
 const TYPES=['Үйлену тойы','Қыз ұзату','Сүндет той','Бесік той','Тұсаукесер','Мерейтой','Туған күн','Құдалық','Шілдехана','Неке қию','Беташар','Үй той','Бітіру кеші','Басқа той'];
+const LAYOUTS=["classic","woven","arch","frame","medallion","ribbon","minimal"];
 const THEMES=['ivory','rose','forest','sky','noir','peach','lilac','teal','sultan','satin','moon','silk','jade','orchid','oasis','pearl'];
 const MUSIC_IDS=["original", "wedding", "bride", "cradle", "kuy", "anniversary", "ethno", "family", "firststeps", "steppe"];
 const EFFECTS=['none','envelope','curtain','bloom','starlight'];
@@ -12,7 +13,7 @@ const clean=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
 const headers={
  'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
  'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
- 'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self' https://chatgpt.com https://*.chatgpt.com"
+ 'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; font-src 'self'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self' https://chatgpt.com https://*.chatgpt.com"
 };
 function reply(data,status=200){return new Response(JSON.stringify(data),{status,headers:{...headers,'Content-Type':'application/json; charset=utf-8','X-Robots-Tag':'noindex, nofollow'}})}
 function fail(status,error){return reply({error},status)}
@@ -38,7 +39,7 @@ async function body(req,max=1000000){
 }
 function normalize(input){
  if(!input||!ID.test(input.id||''))throw Object.assign(new Error('Жоба ID жарамсыз'),{status:400});
- const d={id:input.id,type:TYPES.includes(input.type)?input.type:'Басқа той',theme:THEMES.includes(input.theme)?input.theme:'ivory'};
+ const d={id:input.id,type:TYPES.includes(input.type)?input.type:'Басқа той',theme:THEMES.includes(input.theme)?input.theme:'ivory',layout:LAYOUTS.includes(input.layout)?input.layout:'classic'};
  for(const [k,n] of Object.entries({name:100,title:90,hosts:150,venue:150,address:250,message:1200,phone:22,date:10,time:5}))d[k]=clean(input[k],n);
  if(!d.name)throw Object.assign(new Error('Той иесінің есімін енгізіңіз'),{status:400});
  if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||!/^\d{2}:\d{2}$/.test(d.time)||!Number.isFinite(Date.parse(d.date+'T'+d.time+':00+05:00')))throw Object.assign(new Error('Той күнін және уақытын енгізіңіз'),{status:400});
@@ -181,7 +182,7 @@ async function api(req,env,path){
 function asset(path,guest=false,request=null){
  const a=ASSETS[path];if(!a)return new Response('Not found',{status:404,headers});
  const bytes=Uint8Array.from(atob(a.base64),c=>c.charCodeAt(0));
- const h={...headers,'Content-Type':a.type,...(guest?{'X-Robots-Tag':'noindex, nofollow'}:{}),...(['webp','mp3','woff'].some(ext=>path.endsWith('.'+ext))?{'Cache-Control':'public, max-age=86400'}:{'Cache-Control':'no-cache, must-revalidate'})};
+ const h={...headers,'Content-Type':a.type,...(guest?{'X-Robots-Tag':'noindex, nofollow'}:{}),...(['webp','mp3','woff','png','ico'].some(ext=>path.endsWith('.'+ext))?{'Cache-Control':'public, max-age=86400'}:{'Cache-Control':'no-cache, must-revalidate'})};
  if(path.endsWith('.mp3')){
   h['Accept-Ranges']='bytes';const range=request?.headers.get('Range');
   if(range){

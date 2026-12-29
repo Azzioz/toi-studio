@@ -17,10 +17,10 @@ let r=await req('/api/me');assert.equal(r.status,200);assert.equal(r.data.user,n
 r=await req('/api/invitations');assert.equal(r.status,401);
 r=await req('/api/me','GET',undefined,...admin);assert.equal(r.data.user.admin,true);
 r=await req('/api/me','GET',undefined,...a);assert.equal(r.data.user.admin,false);
-const draft={id:'invitation-test-001',name:'Тест <script> мәтін',type:'Құдалық',theme:'jade',effect:'envelope',music:true,musicTrack:'wedding',date:'2027-06-30',time:'18:00',phone:'+77000000000',message:'Test only',rsvp:true};
+const draft={id:'invitation-test-001',name:'Тест <script> мәтін',type:'Құдалық',theme:'jade',layout:'frame',effect:'envelope',music:true,musicTrack:'wedding',date:'2027-06-30',time:'18:00',phone:'+77000000000',message:'Test only',rsvp:true};
 r=await req('/api/invitations','POST',draft,...a,'https://other.example.test');assert.equal(r.status,403);
-r=await req('/api/invitations','POST',draft,...a);assert.equal(r.status,200);assert.equal(r.data.project.published,false);assert.equal(r.data.project.draft.musicTrack,'wedding');
-r=await req('/api/invitations','POST',{...draft,musicTrack:'https://external.example.test/audio.mp3'},...a);assert.equal(r.data.project.draft.musicTrack,'original');
+r=await req('/api/invitations','POST',draft,...a);assert.equal(r.status,200);assert.equal(r.data.project.published,false);assert.equal(r.data.project.draft.musicTrack,'wedding');assert.equal(r.data.project.draft.layout,'frame');
+r=await req('/api/invitations','POST',{...draft,layout:'<script>',musicTrack:'https://external.example.test/audio.mp3'},...a);assert.equal(r.data.project.draft.musicTrack,'original');assert.equal(r.data.project.draft.layout,'classic');
 const largePhoto='data:image/jpeg;base64,'+'A'.repeat(850000);
 r=await req('/api/invitations','POST',{...draft,photo:largePhoto},...a);assert.equal(r.status,200);assert.equal(r.data.project.draft.photo,largePhoto);
 r=await req('/api/invitations','POST',{...draft,photo:'data:image/jpeg;base64,'+'A'.repeat(900000)},...a);assert.equal(r.status,413);
@@ -31,7 +31,7 @@ r=await req('/api/invitations/'+draft.id+'/publish','POST',{consent:false},...a)
 r=await req('/api/invitations/'+draft.id+'/publish','POST',{consent:true},...b);assert.equal(r.status,404);
 r=await req('/api/invitations/'+draft.id+'/publish','POST',{consent:true},...a);assert.equal(r.status,200);const slug=r.data.slug;
 r=await req('/i/'+slug);assert.equal(r.status,200);assert.equal(r.headers.get('x-robots-tag'),'noindex, nofollow');
-r=await req('/api/public/'+slug);assert.equal(r.status,200);assert.equal(r.data.draft.name,draft.name);assert.equal(r.data.draft.id,undefined);assert.equal(r.data.draft.theme,'jade');assert.equal(r.data.draft.effect,'envelope');assert.equal(r.data.draft.music,true);assert.equal(r.data.draft.musicTrack,'wedding');assert.equal(r.data.owner_id,undefined);
+r=await req('/api/public/'+slug);assert.equal(r.status,200);assert.equal(r.data.draft.name,draft.name);assert.equal(r.data.draft.id,undefined);assert.equal(r.data.draft.theme,'jade');assert.equal(r.data.draft.effect,'envelope');assert.equal(r.data.draft.music,true);assert.equal(r.data.draft.musicTrack,'wedding');assert.equal(r.data.draft.layout,'frame');assert.equal(r.data.owner_id,undefined);
 r=await req('/api/public/'+slug+'/rsvp','POST',{guest:'Сынақ қонақ',answer:'yes',guests:2});assert.equal(r.status,201);
 r=await req('/api/invitations/'+draft.id+'/rsvps','GET',undefined,...a);assert.equal(r.data.responses[0].guests,2);
 r=await req('/api/invitations/'+draft.id+'/rsvps','GET',undefined,...b);assert.equal(r.status,404);
@@ -74,3 +74,7 @@ console.log('PASS: trusted gateway fail-closed, lifetime five invitations, edit/
 
 for(const id of ["toi-melody.mp3", "music-wedding.mp3", "music-bride.mp3", "music-cradle.mp3", "music-kuy.mp3", "music-anniversary.mp3", "music-ethno.mp3", "music-family.mp3", "music-firststeps.mp3", "music-steppe.mp3"]){const media=await worker.fetch(new Request(origin+'/'+id,{headers:{Range:'bytes=0-31'}}),env);assert.equal(media.status,206);assert.equal(media.headers.get('content-type'),'audio/mpeg');assert.equal((await media.arrayBuffer()).byteLength,32)}
 console.log('PASS: 10 music tracks, validated selected track, publication and byte-range playback.');
+
+const start=await worker.fetch(new Request(origin+'/'),env);assert.equal(start.status,200);assert.match(start.headers.get('content-security-policy'),/style-src 'self';/);assert.doesNotMatch(start.headers.get('content-security-policy'),/unsafe-inline/);assert.equal(start.headers.get('referrer-policy'),'no-referrer');
+for(const name of ['favicon.ico','favicon.png']){const icon=await worker.fetch(new Request(origin+'/'+name),env);assert.equal(icon.status,200);assert.match(icon.headers.get('content-type'),/^image\//);assert.ok((await icon.arrayBuffer()).byteLength>100)}
+console.log('PASS: layout allowlist, CSP without inline styles, referrer protection and favicon assets.');

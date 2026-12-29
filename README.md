@@ -3,7 +3,7 @@
 **Сынақ нұсқасы / noncommercial test demo** — no real accounts, money, customer data, or external booking. Do not enter personal data. The static GitHub Pages demo uses browser-local simulated sign-in and usage; those controls are intentionally not production access control.
 
 ## Project
-- Original Kazakh-style invitation editor, 26 templates; local assets, 10 selectable original Kazakh-style instrumental background cues with preview; invitation preview, guest RSVP interface, mock sharing.
+- Original Kazakh-style invitation editor, 26 templates with fictional, varied examples and seven supported layout styles (including legacy); local assets, 10 selectable original Kazakh-style instrumental background cues with preview; invitation preview, guest RSVP interface, mock sharing.
 - Authenticated users receive 5 lifetime new-invitation credits. Editing is free. Deleting does not restore usage.
 - Extra credits remain pending until a server-authorized administrator confirms an externally verified purchase. Payment, pricing and checkout are not enabled.
 
@@ -22,6 +22,9 @@ Serve the contents of `demo/` with a static HTTP server or GitHub Pages. All pat
 Apply SQL migrations 0000 then 0001 to a **new** D1 database. Build using npm. The Worker requires a trusted authentication dispatch layer that authenticates the user and removes caller-supplied identity headers before adding verified values. AUTH_TRUSTED_DISPATCH must default to unset; enable only when a verified private gateway is in place. Never expose a Worker that trusts those headers directly to the public. The identity gateway must also supply the sign-in/session and sign-out endpoints. Admin email is a server-only environment variable. No credentials are included.
 
 The quota is enforced inside SQLite triggers as well as at the API boundary. The backend never trusts the client for ownership or quota. Credit approval is a one-time conditional update requiring administrator authorization; payment provider integration is not present. Public invitations require consent.
+
+## Browser-size test
+The public demo includes `audit-layout.html` with same-origin 1280×720 and 390×844 frames. It is a no-index QA utility, not a customer dashboard. The demo retains no-index and fictitious local sign-in. The current images are illustrative; real customer photographs have not been substituted.
 
 ## Independent audit checklist
 - Attempt access to another user's invitation, admin routes, and RSVP records.
