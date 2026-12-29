@@ -5,7 +5,7 @@ const MUSIC_TRACKS=Object.freeze([{"id":"original","label":"Қазақы әуе�
 const musicTrackOf=id=>MUSIC_TRACKS.find(t=>t.id===id)||MUSIC_TRACKS[0];
 const musicForType=type=>type.includes('Қыз ұзату')?'bride':type.includes('Бесік той')||type.includes('Шілдехана')?'cradle':type.includes('Тұсаукесер')||type.includes('Сүндет той')||type==='1 жас той'?'firststeps':type.includes('Мерейтой')?'anniversary':type.includes('Үйлену тойы')||type==='Неке қию'?'wedding':type==='Құдалық'?'family':'original';
 const musicSource=d=>(typeof libraryMusicSource==='function'&&d.localMusicId?libraryMusicSource(d.localMusicId):'')||musicTrackOf(d.musicTrack).file;
-const effects=[{id:'none',label:'Анимациясыз'},{id:'envelope',label:'3D хатқалта'},{id:'curtain',label:'Салтанатты перде'},{id:'bloom',label:'Гүлдің ашылуы'},{id:'starlight',label:'Жұлдызды аспан'}];
+const effects=[{id:'none',label:'Анимациясыз'},{id:'envelope',label:'3D хатқалта'},{id:'cinema',label:'Кинематографиялық 3D'},{id:'curtain',label:'Салтанатты перде'},{id:'bloom',label:'Гүлдің ашылуы'},{id:'starlight',label:'Жұлдызды аспан'}];
 const effectOf=id=>effects.find(e=>e.id===id)||effects[0];
 const categories=['Барлығы','Үйлену тойы','Қыз ұзату','Сүндет той','Бесік той','Тұсаукесер','Мерейтой','Туған күн','Құдалық','Шілдехана','Неке қию','Беташар','Үй той','Бітіру кеші','1 жас той','Ас беру','Үйлену тойы + Бесік той','Сүндет той + Тұсаукесер','Мерейтой + Сүндет той','Мерейтой + Бесік той','Басқа той'];
 const FORMATS=Object.freeze([{id:'site',label:'Сайт шақырту',desc:'Бір сілтеме · интерактивті шақырту'},{id:'image',label:'Сурет шақырту',desc:'PNG · 1080 × 1920'},{id:'video',label:'Видео шақырту',desc:'15 секунд · әуен және анимация'}]);
@@ -32,7 +32,7 @@ const themes=[
  {id:'pearl',label:'Күміс інжу',mark:'✧',premium:true}
 ];
 const templates=[
-{id:'p-sultan',title:'Хан сарайы',type:'Үйлену тойы',theme:'sultan',effect:'curtain',premium:true,layout:'woven',date:'2027-06-12',name:'Алихан & Айым',desc:'Барқыт пен алтын зер'},
+{id:'p-sultan',title:'Хан сарайы',type:'Үйлену тойы',theme:'sultan',effect:'cinema',premium:true,layout:'woven',date:'2027-06-12',name:'Алихан & Айым',desc:'Барқыт пен алтын зер'},
 {id:'p-satin',title:'Ақ жібек',type:'Неке қию',theme:'satin',effect:'envelope',premium:true,layout:'arch',date:'2027-05-22',name:'Данияр & Айша',desc:'Ақ жібек пен арка'},
 {id:'p-silk',title:'Аққу арманы',type:'Қыз ұзату',theme:'silk',effect:'bloom',premium:true,layout:'woven',date:'2027-07-03',name:'Аружан',desc:'Алқызыл жібек пен гүл'},
 {id:'p-moon',title:'Жұлдызды түн',type:'Мерейтой',theme:'moon',effect:'starlight',premium:true,layout:'woven',date:'2027-09-18',name:'Ерлан · 50 жас',desc:'Түнгі барқыт пен алтын'},
@@ -211,19 +211,30 @@ function inviteMarkup(d,mode='preview',slug=''){
  const t=themeOf(d.theme),p=phoneNum(d.phone),when=targetDate(d),mapInfo=mapDetails(d),location=mapInfo.location;
  return '<article class="invitation theme-'+t.id+' layout-'+layoutOf(d.layout)+(t.premium?' premium-invitation':'')+'"><header class="invite-cover"><span class="ornament national-crest" aria-hidden="true"><i></i><i></i><b></b></span><div class="invite-type">'+esc(d.title||d.type)+'</div><h1>'+esc(d.name||'Той иелері')+'</h1><div class="cover-date">'+esc(dateLabel(d.date))+'</div></header><div class="invite-main">'+(d.photo?'<img class="invite-photo" src="'+d.photo+'" alt="Той иелерінің фотосуреті">':'')+'<div class="invite-divider"></div><p class="invite-message">'+esc(d.message||'Сізді қуанышымыздың қадірлі қонағы болуға шақырамыз!')+'</p><div class="invite-date">'+esc(dateLabel(d.date))+'</div><div class="invite-time">'+esc(d.time||'')+'</div>'+(d.countdown&&Number.isFinite(when)?'<div class="countdown" data-target="'+when+'"><div><b data-count="d">00</b><small>күн</small></div><div><b data-count="h">00</b><small>сағат</small></div><div><b data-count="m">00</b><small>минут</small></div><div><b data-count="s">00</b><small>секунд</small></div></div>':'')+(location?'<div class="invite-divider"></div><p class="invite-venue">'+esc(mapInfo.venue)+'</p><p class="invite-address">'+esc(mapInfo.address)+'</p>':'')+'<div class="invite-buttons">'+(d.map&&mapInfo.href?'<a class="invite-button outline" target="_blank" rel="noopener noreferrer" href="'+esc(mapInfo.href)+'">2GIS арқылы мекенжайды ашу</a>':'')+(d.calendar&&Number.isFinite(when)?'<button class="invite-button outline" data-invite-action="calendar">Күнтізбеге қосу</button>':'')+'</div>'+(d.hosts?'<p class="invite-host"><b>Той иелері</b><br>'+esc(d.hosts)+'</p>':'')+rsvpMarkup(d,mode,slug)+'<div class="invite-credit">TOI.STUDIO · АҚ ТІЛЕКПЕН</div></div></article>'
 }
+function cinemaEnvelopeMarkup(t){
+ return '<div class="cinema-stage" aria-hidden="true"><div class="cinema-shadow"></div><div class="cinema-object"><div class="cinema-back"></div><div class="cinema-lining"></div><div class="cinema-letter"><span class="cinema-letter-mark">'+esc(t.mark)+'</span><span class="cinema-letter-title">Шақырту</span><i></i></div><div class="cinema-fold-left"></div><div class="cinema-fold-right"></div><div class="cinema-fold-bottom"></div><div class="cinema-edge"></div><div class="cinema-flap"><div class="cinema-flap-front"></div><div class="cinema-flap-back"></div></div><div class="cinema-seal"><span>'+esc(t.mark)+'</span></div></div></div>';
+}
+function cinemaMotionControl(){return '<button type="button" class="cinema-motion-toggle" data-cinema-motion aria-pressed="false">Қозғалысты тоқтату</button>'}
 function experienceMarkup(d,audioSource=musicSource(d),mode='preview',slug=''){
  const t=themeOf(d.theme),effect=effectOf(d.effect).id,music=MUSIC_AVAILABLE&&d.music===true&&audioSource;
  if(effect==='none'&&!music)return inviteMarkup(d,mode,slug);
- const opening=effect==='none'?'':'<section class="experience-opening" aria-label="Шақырту конверті"><div class="opening-decor" aria-hidden="true"><span>✧</span><span>✦</span><span>✧</span><span>✦</span><span>✧</span></div><div class="opening-copy"><span class="opening-mark national-crest" aria-hidden="true"><i></i><i></i><b></b></span><p>'+esc(d.title||d.type)+'</p><h2>'+esc(d.name||'Қуанышты күн')+'</h2></div><div class="envelope-stage" aria-hidden="true"><div class="envelope3d"><div class="envelope-back"></div><div class="envelope-letter"><div class="letter-line"></div><b>'+t.mark+'</b><span>Шақырту</span><div class="letter-line"></div></div><div class="envelope-fold"></div><div class="envelope-flap"></div><div class="wax-seal">'+t.mark+'</div></div></div><div class="curtain-panel curtain-left"></div><div class="curtain-panel curtain-right"></div><button class="experience-open" type="button" data-experience-open>Шақыртуды ашу</button><div class="opening-foot">Ақ тілекпен</div></section>';
+ const opening=effect==='none'?'':'<section class="experience-opening" aria-label="Шақырту конверті"><div class="opening-decor" aria-hidden="true"><span>✧</span><span>✦</span><span>✧</span><span>✦</span><span>✧</span></div><div class="opening-copy"><span class="opening-mark national-crest" aria-hidden="true"><i></i><i></i><b></b></span><p>'+esc(d.title||d.type)+'</p><h2>'+esc(d.name||'Қуанышты күн')+'</h2></div>'+(effect==='cinema'?cinemaEnvelopeMarkup(t):'<div class="envelope-stage" aria-hidden="true"><div class="envelope3d"><div class="envelope-back"></div><div class="envelope-letter"><div class="letter-line"></div><b>'+t.mark+'</b><span>Шақырту</span><div class="letter-line"></div></div><div class="envelope-fold"></div><div class="envelope-flap"></div><div class="wax-seal">'+t.mark+'</div></div></div>')+'<div class="curtain-panel curtain-left"></div><div class="curtain-panel curtain-right"></div><button class="experience-open" type="button" data-experience-open>Шақыртуды ашу</button><div class="opening-foot">Ақ тілекпен</div>'+(effect==='cinema'?cinemaMotionControl():'')+'</section>';
  const player=music?'<div class="music-control"><audio preload="none" loop src="'+esc(audioSource)+'"></audio><button type="button" data-music-toggle aria-pressed="false" title="'+esc(musicTrackOf(d.musicTrack).label)+'">♪ Әуенді қосу</button><span role="status" class="music-status"></span></div>':'';
- return '<div class="experience theme-'+t.id+' effect-'+effect+(effect!=='none'?' is-closed':'')+'">'+opening+'<div class="experience-content" '+(effect!=='none'?'hidden':'')+'>'+player+inviteMarkup(d,mode,slug)+'</div></div>'
+ return '<div class="experience theme-'+t.id+' effect-'+effect+(effect!=='none'?' is-closed':'')+'">'+opening+'<div class="experience-content" '+(effect!=='none'?'hidden':'')+'>'+player+(effect==='cinema'?'<div class="cinema-guest-controls">'+cinemaMotionControl()+'</div>':'')+inviteMarkup(d,mode,slug)+'</div></div>'
 }
 function experienceHandler(e){
+ const motion=e.target.closest('[data-cinema-motion]');
+ if(motion){
+  const exp=motion.closest('.effect-cinema');if(!exp)return;
+  const paused=exp.classList.toggle('motion-paused');
+  exp.querySelectorAll('[data-cinema-motion]').forEach(b=>{b.setAttribute('aria-pressed',String(paused));b.textContent=paused?'Қозғалысты қосу':'Қозғалысты тоқтату'});
+  return;
+ }
  const open=e.target.closest('[data-experience-open]');
  if(open){
   const experience=open.closest('.experience');if(!experience||experience.classList.contains('is-opening'))return;
   open.disabled=true;experience.classList.add('is-opening');
-  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce=experience.classList.contains('motion-paused')||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   setTimeout(()=>{if(!experience.isConnected)return;experience.querySelector('.experience-opening').hidden=true;experience.querySelector('.experience-content').hidden=false;experience.classList.remove('is-closed','is-opening');experience.classList.add('revealed');const heading=experience.querySelector('.invitation h1');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true})}},reduce?0:780);
  }
  const toggle=e.target.closest('[data-music-toggle]');
@@ -234,6 +245,23 @@ function experienceHandler(e){
  }
 }
 document.addEventListener('click',experienceHandler);
+// Discrete perspective changes, no device permissions, layout writes or animation loop.
+const tiltClasses=['cinema-tilt-left','cinema-tilt-right','cinema-tilt-up','cinema-tilt-down'];
+let lastTilt=null;
+const clearCinemaTilt=stage=>{if(stage)stage.classList.remove(...tiltClasses);if(lastTilt?.stage===stage)lastTilt=null};
+document.addEventListener('pointermove',e=>{
+ const stage=e.target.closest('.cinema-stage');if(!stage||e.pointerType!=='mouse'||stage.closest('.motion-paused,.is-opening')||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const r=stage.getBoundingClientRect();if(r.width<1||r.height<1)return;
+ const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ const horizontal=x<.34?'cinema-tilt-left':x>.66?'cinema-tilt-right':'';
+ const vertical=y<.34?'cinema-tilt-up':y>.66?'cinema-tilt-down':'';
+ const key=horizontal+' '+vertical;
+ if(lastTilt?.stage===stage&&lastTilt.key===key)return;
+ if(lastTilt?.stage!==stage)clearCinemaTilt(lastTilt?.stage);
+ stage.classList.remove(...tiltClasses);if(horizontal)stage.classList.add(horizontal);if(vertical)stage.classList.add(vertical);lastTilt={stage,key};
+},{passive:true});
+document.addEventListener('pointerout',e=>{const stage=e.target.closest('.cinema-stage');if(stage&&(!e.relatedTarget||!stage.contains(e.relatedTarget)))clearCinemaTilt(stage)},{passive:true});
+
 document.getElementById('preview-dialog')?.addEventListener('close',()=>{document.querySelectorAll('#preview-dialog audio').forEach(audio=>audio.pause());demoDraft=null});
 function tick(){document.querySelectorAll('.countdown[data-target]').forEach(el=>{const s=Math.max(0,Math.floor((Number(el.dataset.target)-Date.now())/1000));const parts={d:Math.floor(s/86400),h:Math.floor(s/3600)%24,m:Math.floor(s/60)%60,s:s%60};Object.entries(parts).forEach(([k,v])=>{const e=el.querySelector('[data-count="'+k+'"]');if(e)e.textContent=String(v).padStart(2,'0')})})}
 setInterval(tick,1000);
