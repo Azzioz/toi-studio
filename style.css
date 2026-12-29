@@ -359,3 +359,6 @@ button,input,select,textarea{font-family:inherit}
 .field .photo-upload-row input#photo-upload.sr-only{position:absolute;top:0;left:0;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;max-width:1px!important;padding:0!important;border:0!important;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap}
 @media(min-width:651px){.pro-hero-image{object-position:center 12%}}
 .audit-banner{color:#fff;background:#465b4d;text-align:center;padding:9px 15px;font-size:12px;line-height:1.5;letter-spacing:.02em}
+
+/* Music selection */
+.music-track-panel{margin-top:10px;border:1px solid var(--line,#deded6);background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:7px}.music-track-panel[hidden]{display:none}.music-track-panel label{font-weight:600;font-size:14px}.music-track-panel select{width:100%;min-width:0}.music-track-panel audio{display:block;width:100%;max-width:100%;height:44px}.music-track-panel small{margin:0 0 3px}.music-track-panel select:focus-visible{outline:2px solid #617c67;outline-offset:2px}

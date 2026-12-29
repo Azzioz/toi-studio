@@ -17,9 +17,10 @@ let r=await req('/api/me');assert.equal(r.status,200);assert.equal(r.data.user,n
 r=await req('/api/invitations');assert.equal(r.status,401);
 r=await req('/api/me','GET',undefined,...admin);assert.equal(r.data.user.admin,true);
 r=await req('/api/me','GET',undefined,...a);assert.equal(r.data.user.admin,false);
-const draft={id:'invitation-test-001',name:'Тест <script> мәтін',type:'Құдалық',theme:'jade',effect:'envelope',music:true,date:'2027-06-30',time:'18:00',phone:'+77000000000',message:'Test only',rsvp:true};
+const draft={id:'invitation-test-001',name:'Тест <script> мәтін',type:'Құдалық',theme:'jade',effect:'envelope',music:true,musicTrack:'wedding',date:'2027-06-30',time:'18:00',phone:'+77000000000',message:'Test only',rsvp:true};
 r=await req('/api/invitations','POST',draft,...a,'https://other.example.test');assert.equal(r.status,403);
-r=await req('/api/invitations','POST',draft,...a);assert.equal(r.status,200);assert.equal(r.data.project.published,false);
+r=await req('/api/invitations','POST',draft,...a);assert.equal(r.status,200);assert.equal(r.data.project.published,false);assert.equal(r.data.project.draft.musicTrack,'wedding');
+r=await req('/api/invitations','POST',{...draft,musicTrack:'https://external.example.test/audio.mp3'},...a);assert.equal(r.data.project.draft.musicTrack,'original');
 const largePhoto='data:image/jpeg;base64,'+'A'.repeat(850000);
 r=await req('/api/invitations','POST',{...draft,photo:largePhoto},...a);assert.equal(r.status,200);assert.equal(r.data.project.draft.photo,largePhoto);
 r=await req('/api/invitations','POST',{...draft,photo:'data:image/jpeg;base64,'+'A'.repeat(900000)},...a);assert.equal(r.status,413);
@@ -30,7 +31,7 @@ r=await req('/api/invitations/'+draft.id+'/publish','POST',{consent:false},...a)
 r=await req('/api/invitations/'+draft.id+'/publish','POST',{consent:true},...b);assert.equal(r.status,404);
 r=await req('/api/invitations/'+draft.id+'/publish','POST',{consent:true},...a);assert.equal(r.status,200);const slug=r.data.slug;
 r=await req('/i/'+slug);assert.equal(r.status,200);assert.equal(r.headers.get('x-robots-tag'),'noindex, nofollow');
-r=await req('/api/public/'+slug);assert.equal(r.status,200);assert.equal(r.data.draft.name,draft.name);assert.equal(r.data.draft.id,undefined);assert.equal(r.data.draft.theme,'jade');assert.equal(r.data.draft.effect,'envelope');assert.equal(r.data.draft.music,true);assert.equal(r.data.owner_id,undefined);
+r=await req('/api/public/'+slug);assert.equal(r.status,200);assert.equal(r.data.draft.name,draft.name);assert.equal(r.data.draft.id,undefined);assert.equal(r.data.draft.theme,'jade');assert.equal(r.data.draft.effect,'envelope');assert.equal(r.data.draft.music,true);assert.equal(r.data.draft.musicTrack,'wedding');assert.equal(r.data.owner_id,undefined);
 r=await req('/api/public/'+slug+'/rsvp','POST',{guest:'Сынақ қонақ',answer:'yes',guests:2});assert.equal(r.status,201);
 r=await req('/api/invitations/'+draft.id+'/rsvps','GET',undefined,...a);assert.equal(r.data.responses[0].guests,2);
 r=await req('/api/invitations/'+draft.id+'/rsvps','GET',undefined,...b);assert.equal(r.status,404);
@@ -70,3 +71,6 @@ assert.equal((await req('/api/invitations','POST',draft,...a)).status,409);
 assert.equal((await req('/api/invitations','POST',{...draft,id:'quota-test-006'},...a)).status,200);
 assert.equal((await req('/api/quota','GET',undefined,...a)).data.quota.remaining,1);
 console.log('PASS: trusted gateway fail-closed, lifetime five invitations, edit/deletion behavior, ownership, credit request, administrator grant, duplicate grant rejection.');
+
+for(const id of ["toi-melody.mp3", "music-wedding.mp3", "music-bride.mp3", "music-cradle.mp3", "music-kuy.mp3", "music-anniversary.mp3", "music-ethno.mp3", "music-family.mp3", "music-firststeps.mp3", "music-steppe.mp3"]){const media=await worker.fetch(new Request(origin+'/'+id,{headers:{Range:'bytes=0-31'}}),env);assert.equal(media.status,206);assert.equal(media.headers.get('content-type'),'audio/mpeg');assert.equal((await media.arrayBuffer()).byteLength,32)}
+console.log('PASS: 10 music tracks, validated selected track, publication and byte-range playback.');

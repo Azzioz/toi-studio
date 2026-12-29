@@ -1,6 +1,7 @@
 /* Toi Studio: single Worker, D1 persistence, dispatch-owned authentication. */
 const TYPES=['Үйлену тойы','Қыз ұзату','Сүндет той','Бесік той','Тұсаукесер','Мерейтой','Туған күн','Құдалық','Шілдехана','Неке қию','Беташар','Үй той','Бітіру кеші','Басқа той'];
 const THEMES=['ivory','rose','forest','sky','noir','peach','lilac','teal','sultan','satin','moon','silk','jade','orchid','oasis','pearl'];
+const MUSIC_IDS=["original", "wedding", "bride", "cradle", "kuy", "anniversary", "ethno", "family", "firststeps", "steppe"];
 const EFFECTS=['none','envelope','curtain','bloom','starlight'];
 const STATUSES=['new','quoted','working','complete','cancelled'];
 const ID=/^[a-zA-Z0-9-]{10,100}$/;
@@ -45,7 +46,7 @@ function normalize(input){
  for(const k of ['countdown','map','calendar','rsvp'])d[k]=input[k]!==false;
  const photo=typeof input.photo==='string'?input.photo:'';
  if(photo&&(!/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(photo)||photo.length>880000))throw Object.assign(new Error('Фото серверге сақтау үшін тым үлкен немесе форматы жарамсыз. Кішірек фото таңдаңыз.'),{status:413});
- d.photo=photo;d.effect=EFFECTS.includes(input.effect)?input.effect:'none';d.music=input.music===true;d.updated=now();return d;
+ d.photo=photo;d.effect=EFFECTS.includes(input.effect)?input.effect:'none';d.music=input.music===true;d.musicTrack=MUSIC_IDS.includes(input.musicTrack)?input.musicTrack:'original';d.updated=now();return d;
 }
 function project(row){return {draft:JSON.parse(row.data),slug:row.slug||null,published:Boolean(row.public_data),publishedAt:row.published_at||null,updatedAt:row.updated_at}}
 const PUBLIC_ORDER='id,invitation_id,event_name,type,note,status,amount,admin_note,created_at,updated_at';
@@ -181,7 +182,7 @@ function asset(path,guest=false,request=null){
  const a=ASSETS[path];if(!a)return new Response('Not found',{status:404,headers});
  const bytes=Uint8Array.from(atob(a.base64),c=>c.charCodeAt(0));
  const h={...headers,'Content-Type':a.type,...(guest?{'X-Robots-Tag':'noindex, nofollow'}:{}),...(['webp','mp3','woff'].some(ext=>path.endsWith('.'+ext))?{'Cache-Control':'public, max-age=86400'}:{'Cache-Control':'no-cache, must-revalidate'})};
- if(path==='/toi-melody.mp3'){
+ if(path.endsWith('.mp3')){
   h['Accept-Ranges']='bytes';const range=request?.headers.get('Range');
   if(range){
    const m=range.match(/^bytes=(\d*)-(\d*)$/);if(!m||(!m[1]&&!m[2]))return new Response(null,{status:416,headers:{...h,'Content-Range':'bytes */'+bytes.length}});
