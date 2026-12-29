@@ -3,10 +3,14 @@ const APP_KEY='toi.audit.demo.projects.v1';
 const MUSIC_AVAILABLE=true;
 const MUSIC_TRACKS=Object.freeze([{"id":"original","label":"Қазақы әуен","description":"Қоңыр домбыраның шертпе сазы","file":"toi-melody.mp3?v=20261229-6"},{"id":"wedding","label":"Ақ неке","description":"Неке тойына нәзік домбыра сазы","file":"music-wedding.mp3?v=20261229-6"},{"id":"bride","label":"Ақ босаға","description":"Қыз ұзатуға арналған шертпе әуен","file":"music-bride.mp3?v=20261229-6"},{"id":"cradle","label":"Бесік әлдиі","description":"Домбырамен баяу бесік сазы","file":"music-cradle.mp3?v=20261229-6"},{"id":"kuy","label":"Шаттық күйі","description":"Мерекелік ұлттық әуен","file":"music-kuy.mp3"},{"id":"anniversary","label":"Алтын мерейтой","description":"Төкпе күйдің салтанатты ырғағы","file":"music-anniversary.mp3?v=20261229-6"},{"id":"ethno","label":"Заманауи этно","description":"Ұлттық және заманауи үн","file":"music-ethno.mp3"},{"id":"family","label":"Ақ дастарқан","description":"Домбыраның жайдары дастарқан сазы","file":"music-family.mp3?v=20261229-6"},{"id":"firststeps","label":"Алғашқы қадам","description":"Тұсаукесерге арналған ширақ домбыра","file":"music-firststeps.mp3?v=20261229-6"},{"id":"steppe","label":"Дала тынысы","description":"Қоңыр домбыра, кең тынысты саз","file":"music-steppe.mp3?v=20261229-6"}]);
 const musicTrackOf=id=>MUSIC_TRACKS.find(t=>t.id===id)||MUSIC_TRACKS[0];
+const musicForType=type=>type.includes('Қыз ұзату')?'bride':type.includes('Бесік той')||type.includes('Шілдехана')?'cradle':type.includes('Тұсаукесер')||type.includes('Сүндет той')||type==='1 жас той'?'firststeps':type.includes('Мерейтой')?'anniversary':type.includes('Үйлену тойы')||type==='Неке қию'?'wedding':type==='Құдалық'?'family':'original';
 const musicSource=d=>musicTrackOf(d.musicTrack).file;
 const effects=[{id:'none',label:'Анимациясыз'},{id:'envelope',label:'3D хатқалта'},{id:'curtain',label:'Салтанатты перде'},{id:'bloom',label:'Гүлдің ашылуы'},{id:'starlight',label:'Жұлдызды аспан'}];
 const effectOf=id=>effects.find(e=>e.id===id)||effects[0];
-const categories=['Барлығы','Үйлену тойы','Қыз ұзату','Сүндет той','Бесік той','Тұсаукесер','Мерейтой','Туған күн','Құдалық','Шілдехана','Неке қию','Беташар','Үй той','Бітіру кеші','Басқа той'];
+const categories=['Барлығы','Үйлену тойы','Қыз ұзату','Сүндет той','Бесік той','Тұсаукесер','Мерейтой','Туған күн','Құдалық','Шілдехана','Неке қию','Беташар','Үй той','Бітіру кеші','1 жас той','Ас беру','Үйлену тойы + Бесік той','Сүндет той + Тұсаукесер','Мерейтой + Сүндет той','Мерейтой + Бесік той','Басқа той'];
+const FORMATS=Object.freeze([{id:'site',label:'Сайт шақырту',desc:'Бір сілтеме · интерактивті шақырту'},{id:'image',label:'Сурет шақырту',desc:'PNG · 1080 × 1920'},{id:'video',label:'Видео шақырту',desc:'15 секунд · әуен және анимация'}]);
+const formatOf=id=>FORMATS.find(x=>x.id===id)||FORMATS[0];
+const motionOf=id=>['fade','slide','zoom'].includes(id)?id:'fade';
 const LAYOUTS=["classic","woven","arch","frame","medallion","ribbon","minimal"];
 const layoutOf=id=>LAYOUTS.includes(id)?id:"classic";
 const themes=[
@@ -54,8 +58,17 @@ const templates=[
 {id:'neke',title:'Мәңгілік серт',type:'Неке қию',theme:'ivory',layout:'minimal',date:'2027-09-25',name:'Ерасыл & Арайлым',desc:'Ақ қағаз, нәзік жазу'},
 {id:'betashar',title:'Ақ келін',type:'Беташар',theme:'rose',layout:'medallion',date:'2027-07-31',name:'Айнұр',desc:'Раушан реңкті өрнек'},
 {id:'ui',title:'Жаңа шаңырақ',type:'Үй той',theme:'teal',layout:'frame',date:'2027-10-23',name:'Берік & Дина',desc:'Жасыл геометриялық жиек'},
-{id:'grad',title:'Жаңа белес',type:'Бітіру кеші',theme:'noir',layout:'ribbon',date:'2027-06-05',name:'2027 түлектері',desc:'Қою реңк, салтанатты жолақ'}
+{id:'grad',title:'Жаңа белес',type:'Бітіру кеші',theme:'noir',layout:'ribbon',date:'2027-06-05',name:'2027 түлектері',desc:'Қою реңк, салтанатты жолақ'},
+{id:'one-year',title:'Бір жас',type:'1 жас той',theme:'peach',layout:'medallion',date:'2027-07-10',name:'Айсұлтан · 1 жас',desc:'Шаңырақтың шаттығы'},
+{id:'memorial',title:'Тағзым',type:'Ас беру',theme:'ivory',layout:'minimal',date:'2027-03-14',name:'Ардақты ата',desc:'Ұстамды ақ реңк'},
+{id:'wedding-cradle',title:'Қос қуаныш',type:'Үйлену тойы + Бесік той',theme:'satin',layout:'arch',date:'2027-08-21',name:'Асқар & Дана · Аяла',desc:'Ақ жібек пен мереке'},
+{id:'circumcision-step',title:'Ақ жол',type:'Сүндет той + Тұсаукесер',theme:'teal',layout:'medallion',date:'2027-06-19',name:'Әділ & Әмір',desc:'Қазақы жасыл зер'},
+{id:'anniversary-sundet',title:'Әулет қуанышы',type:'Мерейтой + Сүндет той',theme:'jade',layout:'woven',date:'2027-09-11',name:'Серік · Санжар',desc:'Алтын өрнек'},
+{id:'anniversary-cradle',title:'Бақытты шаңырақ',type:'Мерейтой + Бесік той',theme:'rose',layout:'frame',date:'2027-10-30',name:'Гүлжан · Айша',desc:'Нәзік гүлді жиек'}
 ];
+const mediaTemplates=FORMATS.slice(1).flatMap(f=>templates.map((t,i)=>({...t,id:f.id+'-'+t.id,format:f.id,title:t.title+(f.id==='image'?' · Сурет':' · Видео'),desc:f.id==='image'?'Тік сурет · '+t.desc:(['Баяу ашылу','Сырғу','Жұмсақ жақындау'][i%3])+' · '+t.desc,videoMotion:['fade','slide','zoom'][i%3]})));
+const allTemplates=()=>[...templates,...mediaTemplates];
+const activeTemplates=()=>formatOf(state.format).id==='site'?templates:mediaTemplates.filter(t=>t.format===state.format);
 const messages={
  'Үйлену тойы':'Құрметті ағайын-туыс, дос-жаран!\nСіздерді өміріміздегі ерекше күн — үйлену тойымыздың қадірлі қонағы болуға шақырамыз!',
  'Қыз ұзату':'Құрметті ағайын-туыс, достар!\nСіздерді аяулы қызымыздың ұзату тойына шақырамыз. Ақ тілектеріңізбен қуанышымызды бөлісіңіздер!',
@@ -78,7 +91,7 @@ const themeOf=id=>themes.find(x=>x.id===id)||themes[0];
 const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 function validPhoto(v){return typeof v==='string' && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<3000000?v:''}
 function normalize(x={}){
- const out={id:typeof x.id==='string'?x.id.slice(0,100):uid(),type:categories.slice(1).includes(x.type)?x.type:'Басқа той',theme:themeOf(x.theme).id,layout:layoutOf(x.layout)};
+ const out={id:typeof x.id==='string'?x.id.slice(0,100):uid(),type:categories.slice(1).includes(x.type)?x.type:'Басқа той',theme:themeOf(x.theme).id,layout:layoutOf(x.layout),format:formatOf(x.format).id,videoMotion:motionOf(x.videoMotion)};
  for(const [key,limit] of Object.entries({name:100,title:90,hosts:150,venue:150,address:250,message:1200,phone:22,date:10,time:5,updated:30}))out[key]=String(x[key]??'').slice(0,limit);
  out.date=/^\d{4}-\d\d-\d\d$/.test(out.date)?out.date:'';
  out.time=/^\d\d:\d\d$/.test(out.time)?out.time:'';
@@ -86,7 +99,7 @@ function normalize(x={}){
  out.photo=validPhoto(x.photo);out.effect=effectOf(x.effect).id;out.music=MUSIC_AVAILABLE&&x.music===true;out.musicTrack=musicTrackOf(x.musicTrack).id;return out;
 }
 function getProjects(){try{const x=JSON.parse(localStorage.getItem(APP_KEY)||'[]');return Array.isArray(x)?x.map(normalize):[]}catch{return []}}
-let projects=getProjects(),state={page:'home',filter:'Барлығы',search:'',draft:null,dirty:false};
+let projects=getProjects(),state={page:'home',format:'site',filter:'Барлығы',search:'',draft:null,dirty:false};
 const app=$('#app');let toastTimer;
 function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3000)}
 function nav(){ $$('.navlink').forEach(e=>e.classList.toggle('active',e.dataset.page===state.page));$('#project-count').textContent=projects.length?'· '+projects.length:''}
@@ -115,14 +128,14 @@ function art(d,mini=false){
 }
 function catalogItems(){
  const q=String(state.search||'').trim().toLocaleLowerCase('kk');
- return templates.filter(t=>(state.filter==='Барлығы'||(state.filter==='Премиум'?t.premium:t.type===state.filter))&&(!q||[t.title,t.type,t.desc,themeOf(t.theme).label].join(' ').toLocaleLowerCase('kk').includes(q)));
+ return activeTemplates().filter(t=>(state.filter==='Барлығы'||(state.filter==='Премиум'?t.premium:t.type===state.filter))&&(!q||[t.title,t.type,t.desc,themeOf(t.theme).label].join(' ').toLocaleLowerCase('kk').includes(q)));
 }
 function catalogCards(items){
- return items.length?items.map(t=>'<article class="template '+(t.premium?'premium-template':'')+'">'+(t.premium?'<span class="premium-tag">Премиум</span>':'')+'<button class="card-preview" data-demo="'+t.id+'" aria-label="'+esc(t.title)+' үлгісін көру">'+art(t)+'<span class="preview-pill">Көру</span></button><div class="template-meta"><div><small class="template-kind">'+esc(t.type)+'</small><h3>'+esc(t.title)+'</h3><small class="template-desc">'+esc(t.desc)+'</small></div><button data-template="'+t.id+'">Таңдау</button></div></article>').join(''):'<div class="catalog-empty"><h3>Үлгі табылмады</h3><p>Басқа сөзді немесе той түрін таңдап көріңіз.</p><button class="secondary" data-action="reset-catalog">Барлық үлгілерді көру</button></div>';
+ return items.length?items.map(t=>'<article class="template format-'+formatOf(t.format).id+' '+(t.premium?'premium-template':'')+'">'+(t.premium?'<span class="premium-tag">Премиум</span>':'')+'<button class="card-preview" data-demo="'+t.id+'" aria-label="'+esc(t.title)+' үлгісін көру">'+art(t)+'<span class="preview-pill">'+(t.format==='video'?'▶ Көру':'Көру')+'</span></button><div class="template-meta"><div><small class="template-kind">'+esc(t.type)+'</small><h3>'+esc(t.title)+'</h3><small class="template-desc">'+esc(t.desc)+'</small></div><button data-template="'+t.id+'">Таңдау</button></div></article>').join(''):'<div class="catalog-empty"><h3>Үлгі табылмады</h3><p>Басқа сөзді немесе той түрін таңдап көріңіз.</p><button class="secondary" data-action="reset-catalog">Барлық үлгілерді көру</button></div>';
 }
 function updateCatalog(){
  const items=catalogItems(),grid=$('#template-grid'),count=$('#catalog-count');
- if(grid)grid.innerHTML=catalogCards(items);if(count)count.textContent=items.length+' үлгі';
+ if(grid)grid.innerHTML=catalogCards(items);if(count)count.textContent=items.length+' үлгі';const heading=$('#format-heading');if(heading)heading.textContent=formatOf(state.format).label+' үлгілері';
  $$('.filter[data-filter]').forEach(b=>{const active=b.dataset.filter===state.filter;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
  const category=$('#catalog-category');if(category)category.value=state.filter;
 }
@@ -134,15 +147,15 @@ function renderHome(){
   <div class="hero-copy"><h1>Тойыңызға лайық<br><i>ерекше шақырту</i></h1><p>Тойдың күні мен орнын, сурет пен әуенді бір шақыртуға жинаңыз. Қазақы үлгіні таңдап, жақындарыңызға арнаңыз.</p><div class="hero-actions"><button class="primary studio-cta" data-action="browse">Шақырту жасау</button><button class="hero-demo" data-demo="p-jade">Дайын үлгіні көру</button></div></div>
  </section>
  <div class="studio-quicklinks" aria-label="Шақырту мүмкіндіктері">
-  <button data-section="catalog"><span class="quick-icon" aria-hidden="true">▤</span><span><strong>26 шақырту үлгісі</strong><small>Тойыңызға сай дизайн</small></span><span class="quick-arrow" aria-hidden="true">›</span></button>
+  <button data-section="catalog"><span class="quick-icon" aria-hidden="true">▤</span><span><strong>Шақырту үлгілері</strong><small>Тойыңызға сай дизайн</small></span><span class="quick-arrow" aria-hidden="true">›</span></button>
   <button data-action="music-library"><span class="quick-icon" aria-hidden="true">♪</span><span><strong>10 қазақы әуен</strong><small>Таңдап, тыңдап көріңіз</small></span><span class="quick-arrow" aria-hidden="true">›</span></button>
   <button data-action="start-invitation"><span class="quick-icon" aria-hidden="true">✉</span><span><strong>5 тегін шақырту</strong><small>Шақырту жасауды бастау</small></span><span class="quick-arrow" aria-hidden="true">›</span></button>
  </div>
- <section id="catalog" class="studio-catalog"><div class="catalog-heading"><div><h2>Тойыңызға сай дизайн таңдаңыз</h2><p>Үйлену тойынан тұсаукесерге дейін — әр қуаныштың өз үлгісі.</p></div><span id="catalog-count" aria-live="polite">${items.length} үлгі</span></div>
+ <section id="catalog" class="studio-catalog"><div class="format-heading"><h2>Шақырту түрін таңдаңыз</h2></div><div class="format-picker" role="group" aria-label="Шақырту түрлері">${FORMATS.map(f=>'<button class="format-option '+(state.format===f.id?'active':'')+'" data-format="'+f.id+'" aria-pressed="'+(state.format===f.id)+'"><span class="format-visual format-visual-'+f.id+'" aria-hidden="true"><span>'+({site:'↗',image:'▤',video:'▶'}[f.id])+'</span></span><span class="format-text"><strong>'+f.label+'</strong><small>'+f.desc+'</small></span><span class="format-chevron" aria-hidden="true">›</span></button>').join('')}</div><div class="catalog-heading"><div><h2 id="format-heading">${formatOf(state.format).label} үлгілері</h2><p>Үйлену тойынан тұсаукесерге дейін — әр қуаныштың өз үлгісі.</p></div><span id="catalog-count" aria-live="polite">${items.length} үлгі</span></div>
  <div class="catalog-controls"><div class="filters" role="group" aria-label="Дизайндарды сүзу">${['Барлығы','Үйлену тойы','Қыз ұзату','Бесік той','Мерейтой','Премиум'].map(c=>'<button class="filter '+(c===state.filter?'active':'')+'" data-filter="'+esc(c)+'" aria-pressed="'+(c===state.filter)+'">'+esc(c)+'</button>').join('')}</div><div class="catalog-inputs"><label class="catalog-search"><span aria-hidden="true">⌕</span><span class="sr-only">Үлгі іздеу</span><input id="catalog-search" type="search" value="${esc(state.search||'')}" placeholder="Іздеу"></label><label class="catalog-choice"><span class="sr-only">Той түрі</span><select id="catalog-category">${['Барлығы','Премиум',...categories.slice(1)].map(c=>'<option '+(c===state.filter?'selected':'')+'>'+esc(c)+'</option>').join('')}</select></label></div></div>
  <div id="template-grid" class="template-grid">${catalogCards(items)}</div></section>
- <section id="how" class="studio-how pro-how"><div class="how-visual"><img src="hero.webp" alt="Шақыртуға арналған сәнді қағаз және конверттер" width="1500" height="1000" decoding="async"></div><div class="how-copy"><h2>Шақырту жасау оңай</h2><div class="studio-steps"><div><h3>Дизайнды таңдаңыз</h3><p>Дайын үлгілерді қарап, көңіліңізден шыққанын ашыңыз.</p></div><div><h3>Той туралы мәлімет жазыңыз</h3><p>Есімдерді, күнін, мекенжайды, фотосуретті және мәтінді өзгертіңіз.</p></div><div><h3>Қонақтарыңызға жіберіңіз</h3><p>Шақыртуды сақтап, WhatsApp арқылы сілтемесін жіберіңіз. Қонақтарға тіркелу қажет емес.</p></div></div><button class="primary" data-action="browse">Үлгілерді қарау</button></div></section>
- <section class="studio-faq"><h2>Жиі қойылатын сұрақтар</h2><div><details><summary>Телефоннан шақырту жасай аламын ба?</summary><p>Иә. Үлгіні ашып, мәліметтеріңізді телефоннан өзгертіңіз. Қалай көрінетінін бірден тексеруге болады.</p></details><details><summary>Қонақтар шақыртуды қалай алады?</summary><p>Шақыртуды сақтап, дайын сілтемені WhatsApp арқылы жібересіз. Сынақ сілтемесіне фотосурет қосылмайды.</p></details><details><summary>Кім келетінін қалай білемін?</summary><p>Сынақ сілтемесіне WhatsApp нөмірін өз келісіміңізбен қоссаңыз, жауап тікелей WhatsApp арқылы келеді. Жауаптар кабинетте жиналмайды.</p></details><details><summary>Үлгіні алдын ала тексеруге бола ма?</summary><p>Иә. Әр үлгінің «Көру» батырмасы арқылы анимациясын және шақырту құрылымын сынай аласыз.</p></details></div></section>
+ <section id="how" class="studio-how pro-how"><div class="how-visual"><img src="hero.webp" alt="Шақыртуға арналған сәнді қағаз және конверттер" width="1500" height="1000" decoding="async"></div><div class="how-copy"><h2>Шақырту жасау оңай</h2><div class="studio-steps"><div><h3>Дизайнды таңдаңыз</h3><p>Дайын үлгілерді қарап, көңіліңізден шыққанын ашыңыз.</p></div><div><h3>Той туралы мәлімет жазыңыз</h3><p>Есімдерді, күнін, мекенжайды, фотосуретті және мәтінді өзгертіңіз.</p></div><div><h3>Қонақтарыңызға жіберіңіз</h3><p>Сайт сілтемесін, суретті немесе дайын видеоны WhatsApp арқылы жіберіңіз. Қонақтарға тіркелу қажет емес.</p></div></div><button class="primary" data-action="browse">Үлгілерді қарау</button></div></section>
+ <section class="studio-faq"><h2>Жиі қойылатын сұрақтар</h2><div><details><summary>Телефоннан шақырту жасай аламын ба?</summary><p>Иә. Үлгіні ашып, мәліметтеріңізді телефоннан өзгертіңіз. Қалай көрінетінін бірден тексеруге болады.</p></details><details><summary>Қонақтар шақыртуды қалай алады?</summary><p>Сайт шақыртуы сілтемемен жіберіледі; сурет пен видео файл болып жүктеледі. Сынақ сайт сілтемесіне фотосурет қосылмайды.</p></details><details><summary>Кім келетінін қалай білемін?</summary><p>Сынақ сілтемесіне WhatsApp нөмірін өз келісіміңізбен қоссаңыз, жауап тікелей WhatsApp арқылы келеді. Жауаптар кабинетте жиналмайды.</p></details><details><summary>Үлгіні алдын ала тексеруге бола ма?</summary><p>Иә. Әр үлгінің «Көру» батырмасы арқылы анимациясын және шақырту құрылымын сынай аласыз.</p></details></div></section>
  </div>`;
 }
 let demoDraft=null;
@@ -153,8 +166,8 @@ function showTemplateDemo(t){
  $('#dialog-content').innerHTML=experienceMarkup(demoDraft)+'<div class="demo-footer"><button class="primary" data-use-template="'+t.id+'">Осы дизайнды таңдау</button></div>';
  dialog.showModal();dialog.scrollTop=0;tick();
 }
-function newDraft(t=templates[0]){
- const d=normalize({id:uid(),type:t.type,theme:t.theme,layout:t.layout,name:t.name,date:t.date,time:'18:00',venue:'',address:'',message:messages[t.type],hosts:'',phone:'',countdown:true,rsvp:true,calendar:true,map:true,effect:t.effect||'none',music:true});
+function newDraft(t=activeTemplates()[0]){
+ const d=normalize({id:uid(),format:formatOf(t.format).id,videoMotion:t.videoMotion,type:t.type,theme:t.theme,layout:t.layout,name:t.name,date:t.date,time:'18:00',venue:'',address:'',message:messages[t.type],hosts:'',phone:'',countdown:true,rsvp:true,calendar:true,map:true,effect:t.effect||'none',music:t.type!=='Ас беру',musicTrack:musicForType(t.type)});
  state.draft=d;state.page='editor';state.dirty=true;render();resetPageScroll();
 }
 function fmtDate(date){const d=new Date(date+'T12:00:00+05:00');return isNaN(d)?null:d}
@@ -232,7 +245,7 @@ function saveDraft(){
  projects=next;state.draft=d;state.dirty=false;const status=$('#save-status');if(status){status.textContent='Сақталды';status.classList.add('saved')}nav();toast('Шақырту сақталды');return true;
 }
 function renderProjects(){
- app.innerHTML='<div class="wrap"><div class="section-head section-head-compact"><div><h1 class="page-title">Шақыртуларым</h1><p>Осы құрылғыда сақталған шақыртулар</p></div><button class="primary" data-page="home">＋ Жаңа</button></div>'+(projects.length?'<div class="projects-grid">'+projects.map(d=>'<article class="project-card">'+art(d,true)+'<div class="project-details"><h3>'+esc(d.name)+'</h3><p>'+esc(d.type)+' · '+esc(dateLabel(d.date))+'</p><div class="project-actions"><button class="primary" data-edit="'+esc(d.id)+'">Өзгерту</button><button class="secondary" data-duplicate="'+esc(d.id)+'">Көшіру</button><button class="danger" data-delete="'+esc(d.id)+'">Өшіру</button></div></div></article>').join('')+'</div>':'<section class="empty"><span>❦</span><h2>Алғашқы шақыртуыңызды жасаңыз</h2><p>Сақтаған шақыртуларыңыз осы жерде болады.</p><button class="primary" data-page="home">Дизайн таңдау</button></section>')+'</div>'
+ app.innerHTML='<div class="wrap"><div class="section-head section-head-compact"><div><h1 class="page-title">Шақыртуларым</h1><p>Осы құрылғыда сақталған шақыртулар</p></div><button class="primary" data-page="home">＋ Жаңа</button></div>'+(projects.length?'<div class="projects-grid">'+projects.map(d=>'<article class="project-card">'+art(d,true)+'<div class="project-details"><h3>'+esc(d.name)+'</h3><p>'+esc(formatOf(d.format).label)+' · '+esc(d.type)+' · '+esc(dateLabel(d.date))+'</p><div class="project-actions"><button class="primary" data-edit="'+esc(d.id)+'">Өзгерту</button><button class="secondary" data-duplicate="'+esc(d.id)+'">Көшіру</button><button class="danger" data-delete="'+esc(d.id)+'">Өшіру</button></div></div></article>').join('')+'</div>':'<section class="empty"><span>❦</span><h2>Алғашқы шақыртуыңызды жасаңыз</h2><p>Сақтаған шақыртуларыңыз осы жерде болады.</p><button class="primary" data-page="home">Дизайн таңдау</button></section>')+'</div>'
 }
 function downloadFile(filename,content,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:mime}));a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function ics(d){
@@ -280,9 +293,10 @@ document.addEventListener('click',async e=>{
  if(el.dataset.page){go(el.dataset.page);return}
  if(el.dataset.section){openHomeSection(el.dataset.section);return}
  if(el.dataset.filter){state.filter=el.dataset.filter;updateCatalog();return}
- if(el.dataset.demo){showTemplateDemo(templates.find(x=>x.id===el.dataset.demo));return}
- if(el.dataset.useTemplate){const t=templates.find(x=>x.id===el.dataset.useTemplate);$('#preview-dialog').close();if(t)newDraft(t);return}
- if(el.dataset.template){const t=templates.find(x=>x.id===el.dataset.template);if(t)newDraft(t);return}
+ if(el.dataset.format){state.format=formatOf(el.dataset.format).id;state.filter='Барлығы';state.search='';$('#catalog-search').value='';$$('[data-format]').forEach(b=>{const enabled=b.dataset.format===state.format;b.classList.toggle('active',enabled);b.setAttribute('aria-pressed',String(enabled))});updateCatalog();return}
+ if(el.dataset.demo){showTemplateDemo(allTemplates().find(x=>x.id===el.dataset.demo));return}
+ if(el.dataset.useTemplate){const t=allTemplates().find(x=>x.id===el.dataset.useTemplate);$('#preview-dialog').close();if(t)newDraft(t);return}
+ if(el.dataset.template){const t=allTemplates().find(x=>x.id===el.dataset.template);if(t)newDraft(t);return}
  if(el.dataset.theme){state.draft.theme=el.dataset.theme;$$('.swatch').forEach(x=>{const selected=x.dataset.theme===el.dataset.theme;x.classList.toggle('selected',selected);x.setAttribute('aria-pressed',String(selected))});updatePreview();return}
  if(el.dataset.edit){const d=projects.find(x=>x.id===el.dataset.edit);if(d){state.draft={...d};state.page='editor';state.dirty=false;render();resetPageScroll()}return}
  if(el.dataset.duplicate){const d=projects.find(x=>x.id===el.dataset.duplicate);if(d){state.draft={...d,id:uid(),name:d.name};state.page='editor';state.dirty=true;render();resetPageScroll()}return}
