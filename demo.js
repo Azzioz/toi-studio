@@ -24,7 +24,6 @@ document.addEventListener('click',e=>{const el=e.target.closest('button,a');if(!
  if(el.hasAttribute('data-demo-copy-link')){copyShareValue('#shared-url');return}
  if(el.hasAttribute('data-demo-copy-message')){copyShareValue('#shared-message');return}
 },true);
-document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.href.startsWith('https://2gis.kz/')&&state.page!=='guest'){e.preventDefault();toast('Сынақ режимі: сыртқы мекенжай ашылмайды')}} ,true);
 document.addEventListener('submit',e=>{if(e.target.matches('[data-rsvp],[data-cloud-rsvp]')&&state.page!=='guest'){e.preventDefault();e.stopImmediatePropagation();toast('Сынақ жауабы: ешқайда жіберілмеді')}},true);
 function showShareDialog(){
  const d=state.draft;if(!d||state.page!=='editor')return;
