@@ -9,7 +9,7 @@ const MEDIA_PALETTES={
 };
 const MEDIA_DURATION=15, MEDIA_FPS=24;
 const mediaCache=new Map();
-let previewAnimation=0,mediaExport=null,preparedExport=null,outputUrl='',outputBlob=null,outputName='',localAudio=null,localAudioProject='';
+let previewAnimation=0,mediaExport=null,preparedExport=null,outputUrl='',outputBlob=null,outputName='';
 const mediaIs=d=>formatOf(d?.format).id!=='site';
 function mediaPalette(d){return MEDIA_PALETTES[themeOf(d.theme).id]||MEDIA_PALETTES.ivory}
 function loadMediaImage(url){
@@ -141,10 +141,7 @@ const editorWithDemo=renderEditor;renderEditor=function(){
   const motion=document.createElement('div');motion.className='field media-motion';
   motion.innerHTML='<label for="media-motion">Видео ауысымы</label><select id="media-motion" data-field="videoMotion">'+[['fade','Баяу ашылу'],['slide','Сырғу'],['zoom','Жұмсақ жақындау']].map(([id,label])=>'<option value="'+id+'" '+(d.videoMotion===id?'selected':'')+'>'+label+'</option>').join('')+'</select>';
   effect?.after(motion);
-  const fileBox=document.createElement('div');fileBox.className='field media-custom-audio';fileBox.innerHTML='<label for="media-audio-file">Өз әуеніңіз (міндетті емес)</label><input id="media-audio-file" type="file" accept="audio/mpeg,audio/wav,audio/mp4,audio/aac,audio/ogg,audio/webm"><small>MP3, WAV, M4A, OGG, WebM · 30 МБ дейін. Тек пайдалану құқығыңыз бар әуендерді таңдаңыз. Файл серверге жіберілмейді және сақталмайды.</small><label class="check"><input id="media-audio-rights" type="checkbox"><span>Бұл әуенді осы видеода пайдалануға құқығым бар</span></label><button class="secondary" data-remove-custom-audio type="button">Өз әуенімді алып тастау</button><small id="media-audio-status" role="status"></small>';
-  $('.music-option')?.after(fileBox);
-  if(localAudioProject!==d.id){localAudio=null;localAudioProject=d.id}
-  if(localAudio)$('#media-audio-status').textContent=localAudio.name+' · қайта келісім беріңіз';
+
  }
  const options=$('.field-body .options');if(options){options.previousElementSibling.hidden=true;options.hidden=true}
  const share=$('[data-biz="share-whatsapp"]');if(share){const group=share.closest('.editor-actions');group.previousElementSibling.textContent='Дайын файл';group.innerHTML='<button class="primary" data-prepare-media>'+ (isVideo?'Видеоны дайындау':'PNG суретті дайындау')+'</button>'}
@@ -163,7 +160,7 @@ function validMediaDraft(d){
  if(!d.name.trim()||!Number.isFinite(targetDate(d))){toast('Есімдерді, той күнін және уақытын тексеріңіз.');return false}
  if(d.message.length>(d.format==='video'?350:600)){toast('Шақырту мәтінін қысқартыңыз.');return false}
  if(!photoReady())return false;
- if(d.format==='video'&&localAudio&&(!$('#media-audio-rights')?.checked||localAudioProject!==d.id)){toast('Өз әуеніңізді пайдалануға құқығыңызды растаңыз.');return false}
+ if(d.format==='video'&&d.music&&d.localMusicId&&!libraryMusicSource(d.localMusicId)){toast('Өз әуеніңіз табылмады. Басқа әуенді таңдаңыз.');return false}
  return true;
 }
 function resetExportOutput(){
@@ -191,7 +188,7 @@ async function prepareMedia(){
   const canvas=makeMediaCanvas(d.format==='image'?1080:720,d.format==='image'?1920:1280);
   mediaFrame(canvas,d,a,d.format==='video'?2:null);
   if(d.format==='video'){mediaFrame(canvas,d,a,7);mediaFrame(canvas,d,a,12);mediaFrame(canvas,d,a,2)}
-  preparedExport={d,a,canvas,audio:localAudioProject===d.id&&localAudio&&$('#media-audio-rights')?.checked?localAudio:null};
+  preparedExport={d,a,canvas};
   const content=$('#biz-dialog-content');content.replaceChildren(canvas);
   const p=document.createElement('p');p.textContent=d.format==='video'?'15 секунд · 720 × 1280 · '+fileExtension(videoMime()).toUpperCase()+'. Осы бетті ашық ұстаңыз.':'1080 × 1920 · PNG. Құрылғыңызға сақтай аласыз.';content.append(p);
   const b=document.createElement('button');b.className='primary';b.dataset.renderMedia='';b.textContent=projects.some(x=>x.id===d.id)?'Файлды жасау':'Сақтау және файлды жасау · 1 шақырту';content.append(b);
@@ -218,12 +215,12 @@ async function renderPreparedMedia(){
  try{
   const mime=videoMime();if(!mime)throw Error('codec');
   // Start Web Audio in the user's click event, then add exactly one audio track.
-  if(d.music||prep.audio){
+  if(d.music){
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('audio');
    job.context=new AC();await job.context.resume();
    if(job.cancelled)return;
    job.audio=new Audio();job.audio.preload='auto';job.audio.loop=true;
-   if(prep.audio){job.audioUrl=URL.createObjectURL(prep.audio);job.audio.src=job.audioUrl}else job.audio.src=musicSource(d);
+   job.audio.src=musicSource(d);
    const source=job.context.createMediaElementSource(job.audio),dest=job.context.createMediaStreamDestination(),gain=job.context.createGain();gain.gain.value=.85;source.connect(gain).connect(dest);
    job.audioTrack=dest.stream.getAudioTracks()[0];
    await job.audio.play();if(job.cancelled)return;job.audio.currentTime=0;
@@ -239,18 +236,10 @@ async function renderPreparedMedia(){
   job.timer=setTimeout(()=>{if(!job.cancelled&&job.rec.state==='recording')job.rec.stop()},(MEDIA_DURATION+.35)*1000);
  }catch{job.cancelled=true;cleanupMedia(job);if($('#biz-dialog').open)dialog('Видео жасау мүмкін болмады','<p>Бұл браузерде видео немесе әуен жазылмады. Басқа браузерде қайталап көріңіз немесе әуенді өшіріп көріңіз.</p>')}
 }
-document.addEventListener('change',e=>{
- if(e.target.id!=='media-audio-file')return;localAudio=null;
- const f=e.target.files?.[0],status=$('#media-audio-status');
- if(!f){status.textContent='';return}
- if(f.size>30*1024*1024||!['audio/mpeg','audio/wav','audio/x-wav','audio/mp4','audio/aac','audio/ogg','audio/webm','audio/x-m4a'].includes(f.type)){status.textContent='Файлдың түрі немесе көлемі жарамсыз.';e.target.value='';return}
- localAudio=f;localAudioProject=state.draft.id;$('#media-audio-rights').checked=false;status.textContent=f.name;
-});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.id==='media-preview-done'){$('#preview-dialog').close();return}
  if(b.dataset.action==='preview'&&state.page==='editor'&&mediaIs(state.draft)){e.preventDefault();e.stopImmediatePropagation();mediaDemo(normalize(state.draft));return}
- if(b.hasAttribute('data-remove-custom-audio')){localAudio=null;$('#media-audio-file').value='';$('#media-audio-status').textContent='';$('#media-audio-rights').checked=false;return}
  if(b.hasAttribute('data-prepare-media')){prepareMedia();return}
  if(b.hasAttribute('data-render-media')){renderPreparedMedia();return}
  if(b.hasAttribute('data-cancel-media')){cancelMedia();$('#biz-dialog').close();return}

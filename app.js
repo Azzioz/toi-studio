@@ -4,7 +4,7 @@ const MUSIC_AVAILABLE=true;
 const MUSIC_TRACKS=Object.freeze([{"id":"original","label":"Қазақы әуен","description":"Қоңыр домбыраның шертпе сазы","file":"toi-melody.mp3?v=20261229-6"},{"id":"wedding","label":"Ақ неке","description":"Неке тойына нәзік домбыра сазы","file":"music-wedding.mp3?v=20261229-6"},{"id":"bride","label":"Ақ босаға","description":"Қыз ұзатуға арналған шертпе әуен","file":"music-bride.mp3?v=20261229-6"},{"id":"cradle","label":"Бесік әлдиі","description":"Домбырамен баяу бесік сазы","file":"music-cradle.mp3?v=20261229-6"},{"id":"kuy","label":"Шаттық күйі","description":"Мерекелік ұлттық әуен","file":"music-kuy.mp3"},{"id":"anniversary","label":"Алтын мерейтой","description":"Төкпе күйдің салтанатты ырғағы","file":"music-anniversary.mp3?v=20261229-6"},{"id":"ethno","label":"Заманауи этно","description":"Ұлттық және заманауи үн","file":"music-ethno.mp3"},{"id":"family","label":"Ақ дастарқан","description":"Домбыраның жайдары дастарқан сазы","file":"music-family.mp3?v=20261229-6"},{"id":"firststeps","label":"Алғашқы қадам","description":"Тұсаукесерге арналған ширақ домбыра","file":"music-firststeps.mp3?v=20261229-6"},{"id":"steppe","label":"Дала тынысы","description":"Қоңыр домбыра, кең тынысты саз","file":"music-steppe.mp3?v=20261229-6"}]);
 const musicTrackOf=id=>MUSIC_TRACKS.find(t=>t.id===id)||MUSIC_TRACKS[0];
 const musicForType=type=>type.includes('Қыз ұзату')?'bride':type.includes('Бесік той')||type.includes('Шілдехана')?'cradle':type.includes('Тұсаукесер')||type.includes('Сүндет той')||type==='1 жас той'?'firststeps':type.includes('Мерейтой')?'anniversary':type.includes('Үйлену тойы')||type==='Неке қию'?'wedding':type==='Құдалық'?'family':'original';
-const musicSource=d=>musicTrackOf(d.musicTrack).file;
+const musicSource=d=>(typeof libraryMusicSource==='function'&&d.localMusicId?libraryMusicSource(d.localMusicId):'')||musicTrackOf(d.musicTrack).file;
 const effects=[{id:'none',label:'Анимациясыз'},{id:'envelope',label:'3D хатқалта'},{id:'curtain',label:'Салтанатты перде'},{id:'bloom',label:'Гүлдің ашылуы'},{id:'starlight',label:'Жұлдызды аспан'}];
 const effectOf=id=>effects.find(e=>e.id===id)||effects[0];
 const categories=['Барлығы','Үйлену тойы','Қыз ұзату','Сүндет той','Бесік той','Тұсаукесер','Мерейтой','Туған күн','Құдалық','Шілдехана','Неке қию','Беташар','Үй той','Бітіру кеші','1 жас той','Ас беру','Үйлену тойы + Бесік той','Сүндет той + Тұсаукесер','Мерейтой + Сүндет той','Мерейтой + Бесік той','Басқа той'];
@@ -96,7 +96,7 @@ function normalize(x={}){
  out.date=/^\d{4}-\d\d-\d\d$/.test(out.date)?out.date:'';
  out.time=/^\d\d:\d\d$/.test(out.time)?out.time:'';
  out.countdown=x.countdown!==false;out.rsvp=x.rsvp!==false;out.calendar=x.calendar!==false;out.map=x.map!==false;
- out.photo=validPhoto(x.photo);out.effect=effectOf(x.effect).id;out.music=MUSIC_AVAILABLE&&x.music===true;out.musicTrack=musicTrackOf(x.musicTrack).id;return out;
+ out.photo=validPhoto(x.photo);out.effect=effectOf(x.effect).id;out.music=MUSIC_AVAILABLE&&x.music===true;out.musicTrack=musicTrackOf(x.musicTrack).id;out.localMusicId=typeof x.localMusicId==='string'&&/^local-[a-f0-9]{64}$/.test(x.localMusicId)?x.localMusicId:'';return out;
 }
 function getProjects(){try{const x=JSON.parse(localStorage.getItem(APP_KEY)||'[]');return Array.isArray(x)?x.map(normalize):[]}catch{return []}}
 let projects=getProjects(),state={page:'home',format:'site',filter:'Барлығы',search:'',draft:null,dirty:false};
@@ -172,7 +172,11 @@ function newDraft(t=activeTemplates()[0]){
 }
 function fmtDate(date){const d=new Date(date+'T12:00:00+05:00');return isNaN(d)?null:d}
 function dateLabel(date,short=false){const d=fmtDate(date);if(!d)return 'Күні анықталуда';if(short)return date.split('-').reverse().join(' · ');const months=['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'];const [y,m,day]=date.split('-');return Number(day)+' '+months[Number(m)-1]+', '+y}
-function targetDate(d){return d.date&&d.time?new Date(d.date+'T'+d.time+':00+05:00').getTime():NaN}
+function targetDate(d){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time))return NaN;
+ const parsed=new Date(d.date+'T00:00:00Z');if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==d.date)return NaN;
+ return new Date(d.date+'T'+d.time+':00+05:00').getTime();
+}
 function phoneNum(p){let n=p.replace(/\D/g,'');if(n.length===11&&n[0]==='8')n='7'+n.slice(1);return /^[1-9]\d{9,14}$/.test(n)?n:''}
 function rsvpMarkup(d,mode='preview',slug=''){
  if(!d.rsvp)return '';
@@ -192,7 +196,7 @@ function experienceMarkup(d,audioSource=musicSource(d),mode='preview',slug=''){
  const t=themeOf(d.theme),effect=effectOf(d.effect).id,music=MUSIC_AVAILABLE&&d.music===true&&audioSource;
  if(effect==='none'&&!music)return inviteMarkup(d,mode,slug);
  const opening=effect==='none'?'':'<section class="experience-opening" aria-label="Шақырту конверті"><div class="opening-decor" aria-hidden="true"><span>✧</span><span>✦</span><span>✧</span><span>✦</span><span>✧</span></div><div class="opening-copy"><span class="opening-mark national-crest" aria-hidden="true"><i></i><i></i><b></b></span><p>'+esc(d.title||d.type)+'</p><h2>'+esc(d.name||'Қуанышты күн')+'</h2></div><div class="envelope-stage" aria-hidden="true"><div class="envelope3d"><div class="envelope-back"></div><div class="envelope-letter"><div class="letter-line"></div><b>'+t.mark+'</b><span>Шақырту</span><div class="letter-line"></div></div><div class="envelope-fold"></div><div class="envelope-flap"></div><div class="wax-seal">'+t.mark+'</div></div></div><div class="curtain-panel curtain-left"></div><div class="curtain-panel curtain-right"></div><button class="experience-open" type="button" data-experience-open>Шақыртуды ашу</button><div class="opening-foot">Ақ тілекпен</div></section>';
- const player=music?'<div class="music-control"><audio preload="none" loop src="'+esc(audioSource)+'"></audio><button type="button" data-music-toggle aria-pressed="false" title="'+esc(musicTrackOf(d.musicTrack).label)+'">♪ Қазақы әуенді қосу</button><span role="status" class="music-status"></span></div>':'';
+ const player=music?'<div class="music-control"><audio preload="none" loop src="'+esc(audioSource)+'"></audio><button type="button" data-music-toggle aria-pressed="false" title="'+esc(musicTrackOf(d.musicTrack).label)+'">♪ Әуенді қосу</button><span role="status" class="music-status"></span></div>':'';
  return '<div class="experience theme-'+t.id+' effect-'+effect+(effect!=='none'?' is-closed':'')+'">'+opening+'<div class="experience-content" '+(effect!=='none'?'hidden':'')+'>'+player+inviteMarkup(d,mode,slug)+'</div></div>'
 }
 function experienceHandler(e){
@@ -207,7 +211,7 @@ function experienceHandler(e){
  if(toggle){
   const box=toggle.closest('.music-control'),audio=box?.querySelector('audio'),status=box?.querySelector('.music-status');if(!audio)return;
   if(audio.paused){audio.play().then(()=>{toggle.textContent='♪ Әуенді тоқтату';toggle.setAttribute('aria-pressed','true');if(status)status.textContent=''}).catch(()=>{if(status)status.textContent='Әуенді қосу мүмкін болмады.'})}
-  else{audio.pause();toggle.textContent='♪ Қазақы әуенді қосу';toggle.setAttribute('aria-pressed','false')}
+  else{audio.pause();toggle.textContent='♪ Әуенді қосу';toggle.setAttribute('aria-pressed','false')}
  }
 }
 document.addEventListener('click',experienceHandler);
@@ -221,12 +225,12 @@ function renderMusicOptions(d){
  return '<div class="music-option">'+check('music','Қазақы фондық әуен')+'<div id="music-track-panel" class="music-track-panel field" '+(d.music?'':'hidden')+'><label for="music-track">Әуенді таңдау</label><select id="music-track" data-field="musicTrack" aria-describedby="music-description">'+MUSIC_TRACKS.map(t=>'<option value="'+t.id+'" '+(t.id===track.id?'selected':'')+'>'+esc(t.label)+'</option>').join('')+'</select><small id="music-description" aria-live="polite">'+esc(track.description)+'</small><audio id="music-preview" controls preload="none" src="'+esc(track.file)+'" aria-label="Таңдалған әуенді тыңдау"></audio></div><small>10 қазақы әуен. Қонақ әуенді өзі қосады, дыбыс автоматты басталмайды.</small></div>';
 }
 function syncMusicPreview(){
- const d=state.draft,track=musicTrackOf(d.musicTrack),panel=$('#music-track-panel'),player=$('#music-preview');
+ const d=state.draft,track=musicTrackOf(d.musicTrack),panel=$('#music-track-panel'),player=$('#music-preview'),custom=typeof libraryMusicRecord==='function'&&libraryMusicRecord(d.localMusicId),source=musicSource(d);
  if(!panel||!player)return;
  panel.hidden=!d.music;
  if(!d.music)player.pause();
- if(player.getAttribute('src')!==track.file){player.pause();player.setAttribute('src',track.file);player.load()}
- $('#music-description').textContent=track.description;
+ if(player.getAttribute('src')!==source){player.pause();player.setAttribute('src',source);player.load()}
+ $('#music-description').textContent=custom?'Менің әуенім: '+custom.name:track.description;
 }
 function pauseMusicPreview(){$('#music-preview')?.pause()}
 document.addEventListener('play',e=>{if(e.target instanceof HTMLMediaElement){document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()})}},true);
@@ -260,6 +264,7 @@ function sharedFields(d,includePhone=false){
  const n=normalize(d),out={};
  for(const key of SHARE_KEYS)out[key]=n[key];
  out.phone=includePhone?phoneNum(n.phone):'';
+ // Device-local audio is never included in a link; the selected built-in track is the fallback.
  return out;
 }
 function shareUrl(d,includePhone=false){
@@ -321,9 +326,10 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{
  if(e.target.id==='catalog-search'){state.search=e.target.value;updateCatalog();return}
  const k=e.target.dataset.field;if(!k||!state.draft)return;
+ const previousType=state.draft.type;
  if(e.target.type==='checkbox')state.draft[k]=e.target.checked;else state.draft[k]=e.target.value;
  if(k==='music'||k==='musicTrack')syncMusicPreview();
- if(k==='type'){state.draft.message=messages[state.draft.type];$('#field-message').value=state.draft.message;$('#field-title').placeholder=state.draft.type}
+ if(k==='type'){if(!state.draft.message.trim()||state.draft.message===messages[previousType]){state.draft.message=messages[state.draft.type];$('#field-message').value=state.draft.message}$('#field-title').placeholder=state.draft.type}
  updatePreview()
 });
 const PHOTO_MAX_BYTES=30*1024*1024, PHOTO_DATA_LIMIT=880000, PHOTO_EDGE=2400;
