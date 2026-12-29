@@ -591,7 +591,7 @@ button,input,select,textarea{font-family:inherit}
 .theme-jade,.theme-forest{--stationery:url('textile-heritage.webp');--stationery-shade:linear-gradient(135deg,#103e3060,#15392bd4 57%,#193e2e65);--stationery-ink:#fff1d1}
 .theme-sultan{--stationery:url('textile-rose.webp');--stationery-shade:linear-gradient(135deg,#411b2755,#3d1828d4 60%,#44172875);--stationery-ink:#fff0d5}
 .template-art:not(.layout-woven),.invitation:not(.layout-woven) .invite-cover{
- background-image:var(--stationery-shade),var(--stationery),var(--grain);
+ background-image:var(--stationery-shade,none),var(--stationery,none),var(--grain,none);
  background-color:var(--bg);background-size:cover;background-position:center;
  --cover-ink:var(--stationery-ink,var(--fg));--cover-accent:var(--accent)
 }
