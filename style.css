@@ -744,3 +744,63 @@ button,input,select,textarea{font-family:inherit}
  .local-track-actions button{min-height:44px}
  .account-banner>button{flex:1}
 }
+
+/* Cinematic invitation backgrounds and animated embossed lettering. */
+.invitation .invite-cover{
+  overflow:hidden;
+  --cinema-wash:rgba(255,245,218,.21);
+  --foil-base:var(--cover-ink);
+  --foil-glint:color-mix(in srgb,var(--cover-ink) 72%,var(--cover-accent));
+  --foil-depth:color-mix(in srgb,var(--cover-ink) 55%,transparent);
+  --foil-shadow:rgba(76,45,20,.15);
+}
+.invitation:is(.theme-sultan,.theme-noir,.theme-moon,.theme-orchid,.theme-jade,.theme-forest) .invite-cover,
+.invitation.layout-woven:is(.theme-rose,.theme-silk) .invite-cover{
+  --cinema-wash:rgba(255,219,151,.22);
+  --foil-base:#fae9c5;
+  --foil-glint:#fffdf0;
+  --foil-depth:#82582b;
+  --foil-shadow:rgba(0,0,0,.44);
+}
+.invitation .invite-cover::after{
+  content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background-color:var(--bg);
+  background-image:linear-gradient(115deg,transparent 34%,var(--cinema-wash) 48%,transparent 62%),var(--stationery-shade,none),var(--stationery,none),var(--grain,none);
+  background-size:230% 100%,100% 100%,100% 100%,100% 100%;
+  background-position:100% 50%,center,center,center;
+  background-repeat:no-repeat;
+  transform-origin:50% 50%;
+  animation:toi-cinematic-fabric 17s ease-in-out infinite alternate;
+}
+.invitation.layout-woven .invite-cover::after{
+  background-image:linear-gradient(115deg,transparent 34%,var(--cinema-wash) 48%,transparent 62%),var(--cover-shade),var(--fabric);
+  background-size:230% 100%,cover,cover;
+  background-position:100% 50%,center,center;
+}
+.invitation .invite-cover h1{
+  color:var(--foil-base);
+  line-height:1.06;
+  text-shadow:0 1px 0 var(--foil-depth),0 2px 0 var(--foil-depth),0 4px 7px var(--foil-shadow);
+}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+  .invitation .invite-cover h1{
+    background-image:linear-gradient(112deg,var(--foil-base) 3%,var(--foil-base) 33%,var(--foil-glint) 47%,var(--foil-glint) 53%,var(--foil-base) 67%,var(--foil-base) 97%);
+    background-size:245% 100%;background-position:100% 50%;
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;text-shadow:none;
+    filter:drop-shadow(0 1px 0 var(--foil-depth)) drop-shadow(0 1px 0 var(--foil-depth)) drop-shadow(0 4px 7px var(--foil-shadow));
+    animation:toi-cinematic-foil 7s ease-in-out infinite;
+  }
+}
+@keyframes toi-cinematic-fabric{
+  0%{transform:translate3d(-.6%,-.3%,0) scale(1.025);background-position:100% 50%,center,center,center}
+  100%{transform:translate3d(.8%,.8%,0) scale(1.09);background-position:0% 50%,center,center,center}
+}
+@keyframes toi-cinematic-foil{
+  0%,14%{background-position:100% 50%}
+  64%,100%{background-position:0% 50%}
+}
+@media(prefers-reduced-motion:reduce){
+  .invitation .invite-cover::after,.invitation .invite-cover h1{animation:none!important;transform:none!important}
+  .invitation .invite-cover::after{display:none}
+}
